@@ -47,4 +47,6 @@ jobs:
     steps:
       - name: Trigger Repo Doctor scan — ${{ matrix.domain }}
         run: |
-          curl -sf -X POST "${{ vars.DASHBOARD_BASE_URL }}/api/repo-doctor/${{ matrix.domain }}/run?refresh=1"
+          curl -sf -X POST \
+            -H "x-repo-doctor-secret: ${{ secrets.REPO_DOCTOR_WEBHOOK_SECRET }}" \
+            "${{ vars.DASHBOARD_BASE_URL }}/api/repo-doctor/${{ matrix.domain }}/run?refresh=1"

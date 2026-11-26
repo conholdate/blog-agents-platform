@@ -5,12 +5,16 @@ import { writeToSheets, writeToConsolidatedSheet } from "@/lib/url-validator/url
 import { getUrlValidatorSheetId, getUrlValidatorContentDir, getUrlValidatorConsolidatedSpreadsheetId } from "@/lib/url-validator/url-validator-config";
 import { invalidateCache } from "@/lib/cache";
 import { logAgentRun, logAgentMetric, productName, type AgentLogEntry } from "@/lib/agent-logger";
+import { checkApiAccess } from "@/lib/auth/guard";
 
 type Params = Promise<{ domain: string }>;
 
 export const maxDuration = 300;
 
-export async function POST(_req: NextRequest, { params }: { params: Params }) {
+export async function POST(req: NextRequest, { params }: { params: Params }) {
+  const denied = checkApiAccess(req);
+  if (denied) return denied;
+
   const { domain } = await params;
   const decoded        = decodeURIComponent(domain);
   const contentDir      = getUrlValidatorContentDir(decoded);

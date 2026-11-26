@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { previewFix, RepoDoctorError } from "@/lib/repo-doctor/repo-doctor";
+import { checkApiAccess } from "@/lib/auth/guard";
 
 type Params = Promise<{ domain: string }>;
 
 export async function POST(req: NextRequest, { params }: { params: Params }) {
+  const denied = checkApiAccess(req);
+  if (denied) return denied;
+
   const { domain } = await params;
   const decoded = decodeURIComponent(domain);
 

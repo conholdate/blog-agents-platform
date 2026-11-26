@@ -14,6 +14,7 @@ import { TranslationAgent } from "@/components/dashboard/translation/Translation
 import { Workflows } from "@/components/dashboard/workflows/Workflows";
 import { RepoDoctor } from "@/components/dashboard/repo-doctor/RepoDoctor";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { UserMenu } from "@/components/auth/UserMenu";
 
 const DOMAIN_LIST = Object.keys(DOMAINS);
 const ALL_MISSING_TAB = "All Missing Topics";
@@ -217,6 +218,7 @@ export function AppShell() {
             </nav>
 
             <ThemeToggle />
+            <UserMenu />
           </div>
 
           {/* Product tab bar — keywords only */}

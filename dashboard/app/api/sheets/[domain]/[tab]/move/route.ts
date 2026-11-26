@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { reorderRows } from "@/lib/sheets";
 import { invalidateCache } from "@/lib/cache";
+import { checkApiAccess } from "@/lib/auth/guard";
 
 type Params = Promise<{ domain: string; tab: string }>;
 
 export async function POST(req: NextRequest, { params }: { params: Params }) {
+  const denied = checkApiAccess(req);
+  if (denied) return denied;
+
   try {
     const { domain, tab } = await params;
     const { writes } = await req.json() as {

@@ -94,7 +94,7 @@ The web control center for all blog agents. AI agents run autonomously and write
 - [x] Full outline shown — no item cap or truncation
 
 #### Editing
-- [x] PIN authorization — prompted on first edit, persists for the session via `sessionStorage`
+- [x] Server-checked editor/viewer PINs with a signed session cookie (replaced the client-side PIN in 2026-11)
 - [x] Right-side edit drawer (RowDrawer) with all editable fields
 - [x] Read-only info section in drawer (brand, product, run ID, generated date, etc.)
 - [x] Editable fields: Status, Title, Primary Keyword, Secondary/Long-tail/Semantic Keywords, Persona, Angle, Outline, Editorial Notes, Selected Platform

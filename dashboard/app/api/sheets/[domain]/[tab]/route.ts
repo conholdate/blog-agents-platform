@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSheetRows, saveSheetRows } from "@/lib/sheets";
 import { getCached, setCached, invalidateCache, TTL_KEYWORDS } from "@/lib/cache";
 import { STATUS_OPTIONS } from "@/lib/config";
+import { checkApiAccess } from "@/lib/auth/guard";
 
 type Params = Promise<{ domain: string; tab: string }>;
 
@@ -31,6 +32,9 @@ export async function GET(req: NextRequest, { params }: { params: Params }) {
 }
 
 export async function POST(req: NextRequest, { params }: { params: Params }) {
+  const denied = checkApiAccess(req);
+  if (denied) return denied;
+
   try {
     const { domain, tab } = await params;
     const decoded = decodeURIComponent(domain);

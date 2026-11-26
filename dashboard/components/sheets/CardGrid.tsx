@@ -1,12 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { COLUMNS, joinItems } from "@/lib/columns";
 import { KeywordCard } from "./KeywordCard";
 import { RowDrawer } from "./RowDrawer";
-import { PinDialog } from "./PinDialog";
-
-const SESSION_KEY = "blog_tools_edit_auth";
+import { useIsEditor } from "@/components/auth/ViewerContext";
 
 function combinedScore(row: Record<string, string>): number {
   return (parseFloat(row.primary_keyword_score ?? "") || 0)
@@ -34,35 +32,10 @@ export function CardGrid({ rows: initialRows, domain, tab, generatedMode = false
     : initialRows.filter((r) => (r.status ?? "").toLowerCase() === "generated").length;
 
   const [editingRow, setEditingRow] = useState<Record<string, string> | null>(null);
-  const [authorized, setAuthorized] = useState(false);
-  const [pendingRow, setPendingRow] = useState<Record<string, string> | null>(null);
-  const [showPin, setShowPin] = useState(false);
-
-  useEffect(() => {
-    // sessionStorage is unavailable during SSR render, so this can only be read post-mount.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (sessionStorage.getItem(SESSION_KEY) === "true") setAuthorized(true);
-  }, []);
+  const isEditor = useIsEditor();
 
   function requestEdit(row: Record<string, string>) {
-    if (authorized) {
-      setEditingRow(row);
-    } else {
-      setPendingRow(row);
-      setShowPin(true);
-    }
-  }
-
-  function handlePinSuccess() {
-    sessionStorage.setItem(SESSION_KEY, "true");
-    setAuthorized(true);
-    setShowPin(false);
-    if (pendingRow) { setEditingRow(pendingRow); setPendingRow(null); }
-  }
-
-  function handlePinCancel() {
-    setShowPin(false);
-    setPendingRow(null);
+    if (isEditor) setEditingRow(row);
   }
 
   async function handleSave(rowIndex: number, changes: Record<string, string>) {
@@ -162,6 +135,7 @@ export function CardGrid({ rows: initialRows, domain, tab, generatedMode = false
                       domain={domain}
                       isEditing={editingRow?._rowIndex === row._rowIndex}
                       onEdit={() => requestEdit(row)}
+                      readOnly={!isEditor}
                       compact
                     />
                   ))}
@@ -180,6 +154,7 @@ export function CardGrid({ rows: initialRows, domain, tab, generatedMode = false
                       domain={domain}
                       isEditing={editingRow?._rowIndex === row._rowIndex}
                       onEdit={() => requestEdit(row)}
+                      readOnly={!isEditor}
                       compact
                     />
                   ))}
@@ -205,6 +180,7 @@ export function CardGrid({ rows: initialRows, domain, tab, generatedMode = false
                       domain={domain}
                       isEditing={editingRow?._rowIndex === row._rowIndex}
                       onEdit={() => requestEdit(row)}
+                      readOnly={!isEditor}
                       compact
                       narrow
                     />
@@ -229,10 +205,6 @@ export function CardGrid({ rows: initialRows, domain, tab, generatedMode = false
           onSave={handleSave}
           onClose={() => setEditingRow(null)}
         />
-      )}
-
-      {showPin && (
-        <PinDialog onSuccess={handlePinSuccess} onCancel={handlePinCancel} />
       )}
     </div>
   );

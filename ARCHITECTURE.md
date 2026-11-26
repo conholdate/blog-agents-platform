@@ -110,7 +110,13 @@ lib/sheets.ts  ←→  lib/cache.ts (per-tool TTL — see Caching below)
 
 Google Sheets access uses a **service account** — the JSON key is stored in the `GOOGLE_SERVICE_ACCOUNT_JSON` environment variable and parsed at runtime in `lib/sheets.ts`. No OAuth flow is involved.
 
-Dashboard edit access is guarded by a PIN stored as `NEXT_PUBLIC_EDITOR_PIN`. The PIN is validated client-side and the value is remembered in `sessionStorage` for the browser session.
+The whole dashboard is behind a team PIN that the **server** checks (`lib/auth/`).
+
+- **Two PINs** (`lib/auth/access.ts`): `DASHBOARD_EDITOR_PIN` gives full access. The optional `DASHBOARD_VIEWER_PIN` gives read-only access; leave it unset and only editors can get in.
+- **Session**: on a correct PIN, `POST /api/session` sets an httpOnly cookie `role.expiry.signature`. The signature is HMAC-SHA256 with `DASHBOARD_SESSION_SECRET` over the role, the expiry and that role's current PIN. Sessions last 7 days. Changing a PIN signs out everyone who used the old one; changing the secret signs out everyone. A wrong PIN waits 1.5 s before replying, which slows guessing. There's no shared store for a real per-IP rate limit.
+- **Where it's enforced**: `proxy.ts` sends locked page requests to `/unlock` and rejects API calls with 401. API calls other than reads (GET/HEAD/OPTIONS) from viewers get 403. Each write route also calls `checkApiAccess()` (`lib/auth/guard.ts`) itself, so it stays protected even if the proxy matcher changes.
+- **Machine callers**: GitHub Actions can't enter a PIN, so they send `x-repo-doctor-secret: $REPO_DOCTOR_WEBHOOK_SECRET` instead. This is accepted only on `/api/repo-doctor/webhook` and `/api/repo-doctor/<domain>/run` (the weekly scan).
+- **UI**: `app/page.tsx` reads the role on the server and passes it down through `RoleProvider` (`components/auth/`). Viewers see cards read-only. The header shows the role and a lock button.
 
 ### Domain Model
 

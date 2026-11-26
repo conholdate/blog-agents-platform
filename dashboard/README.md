@@ -180,11 +180,12 @@ Switch between domains using the domain pills in the top navigation bar. All sec
 4. Browse the keyword briefs — first card is expanded by default
 
 ### Keywords — Editing a Row
+Editing needs the dashboard to be unlocked with the **editor PIN**. With the viewer PIN, the pencil icon is hidden.
+
 1. Click the **pencil icon** on any card
-2. Enter the team PIN when prompted — you won't be asked again for the rest of the session
-3. A drawer opens on the right with all editable fields
-4. Update **Status**, **Title**, **Keywords**, **Persona**, **Angle**, etc.
-5. Click **Save Row** — changes are written back to the Google Sheet instantly
+2. A drawer opens on the right with all editable fields
+3. Update **Status**, **Title**, **Keywords**, **Persona**, **Angle**, etc.
+4. Click **Save Row** — changes are written back to the Google Sheet instantly
 
 ### Keywords — Generated Blog Posts Tab
 A virtual tab at the end of the tab bar aggregates all rows with `status=generated` across every product tab for the active domain, sorted latest-first by generation date. Cards in this tab are read-only (no edit button).

@@ -65,7 +65,7 @@ Use lowercase, present-tense verbs. No ticket numbers required.
 
 - Never commit `.env.local`, `.env`, or any `credentials.json` file
 - Google service account keys live in Vercel environment variables (`GOOGLE_SERVICE_ACCOUNT_JSON`)
-- PIN for the dashboard editor is set via `NEXT_PUBLIC_EDITOR_PIN` in Vercel
+- The dashboard PIN lock needs `DASHBOARD_EDITOR_PIN`, `DASHBOARD_SESSION_SECRET` and (optionally) `DASHBOARD_VIEWER_PIN` in Vercel. See `dashboard/.env.local.example`
 
 ## Remotes
 

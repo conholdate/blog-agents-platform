@@ -32,8 +32,8 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        {/* Prevent theme flash on load */}
-        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}})();` }} />
+        {/* Prevent theme flash on load; dark unless the user picked light */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{if(localStorage.getItem('theme')!=='light'){document.documentElement.classList.add('dark')}}catch(e){document.documentElement.classList.add('dark')}})();` }} />
       </head>
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         {children}

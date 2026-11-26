@@ -3,12 +3,16 @@ import { scanDomain } from "@/lib/repo-doctor/repo-doctor";
 import { getRepoDoctorTarget } from "@/lib/repo-doctor/repo-doctor-config";
 import { setCached } from "@/lib/cache";
 import { logAgentRun, logAgentMetric, type AgentLogEntry } from "@/lib/agent-logger";
+import { checkApiAccess } from "@/lib/auth/guard";
 
 type Params = Promise<{ domain: string }>;
 
 export const maxDuration = 120;
 
-export async function POST(_req: NextRequest, { params }: { params: Params }) {
+export async function POST(req: NextRequest, { params }: { params: Params }) {
+  const denied = checkApiAccess(req);
+  if (denied) return denied;
+
   const { domain } = await params;
   const decoded = decodeURIComponent(domain);
   const target = getRepoDoctorTarget(decoded);
